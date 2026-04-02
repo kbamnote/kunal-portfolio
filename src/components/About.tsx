@@ -6,7 +6,7 @@ const About = () => {
       <div className="about-me">
         <h3 className="title">About Me</h3>
         <p className="para">
-          Results-oriented Frontend and Mobile App Developer with strong expertise in HTML, CSS, JavaScript, React.js, and React Native, specializing in building responsive and high-performance web and mobile applications. Experienced in developing scalable user interfaces that enhance user engagement and conversion rates while maintaining clean modular architecture and reusable UI components. Skilled in integrating real-time APIs and dynamic data systems to deliver seamless digital experiences across platforms.
+          Results-driven Frontend Developer with 2+ years of production experience building high-performance web and mobile applications. Delivered 16+ live platforms across real estate, HR-tech, and SaaS verticals — driving measurable gains in user engagement, lead conversion, and operational efficiency. Expert in React.js, Next.js, and React Native with a published app on the Google Play Store. Recognized as Best Performer at Hubnex Labs (June 2024).
         </p>
       </div>
     </div>

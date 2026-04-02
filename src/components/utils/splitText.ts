@@ -9,9 +9,15 @@ interface ParaElement extends HTMLElement {
 
 gsap.registerPlugin(ScrollTrigger);
 
+// Single stable refresh handler — defined once at module level so we can
+// add/remove the exact same reference without ever doubling up.
+const _onRefresh = () => setSplitText();
+let _refreshListenerAdded = false;
+
 export default function setSplitText() {
   ScrollTrigger.config({ ignoreMobileResize: true });
   if (window.innerWidth < 900) return;
+
   const paras: NodeListOf<ParaElement> = document.querySelectorAll(".para");
   const titles: NodeListOf<ParaElement> = document.querySelectorAll(".title");
 
@@ -30,7 +36,6 @@ export default function setSplitText() {
       lineClass: "split-line",
     });
 
-    // Handle SplitType's possible null array for words
     if (!para.split.words) return;
 
     para.anim = gsap.fromTo(
@@ -50,6 +55,7 @@ export default function setSplitText() {
       }
     );
   });
+
   titles.forEach((title: ParaElement) => {
     if (title.anim) {
       title.anim.progress(1).kill();
@@ -81,5 +87,9 @@ export default function setSplitText() {
     );
   });
 
-  ScrollTrigger.addEventListener("refresh", () => setSplitText());
+  // Register the refresh listener exactly once — never remove+re-add it.
+  if (!_refreshListenerAdded) {
+    _refreshListenerAdded = true;
+    ScrollTrigger.addEventListener("refresh", _onRefresh);
+  }
 }

@@ -69,7 +69,7 @@ const Loading = ({ percent }: { percent: number }) => {
     <>
       <div className="loading-header">
         <a href="/#" className="loader-title" data-cursor="disable">
-          RC
+          KB
         </a>
         <div className={`loaderGame ${clicked && "loader-out"}`}>
           <div className="loaderGame-container">
@@ -85,8 +85,10 @@ const Loading = ({ percent }: { percent: number }) => {
       <div className="loading-screen">
         <div className="loading-marquee">
           <Marquee>
-            <span> Full Stack Developer</span> <span>Software Engineer</span>
-            <span> Full Stack Developer</span> <span>Software Engineer</span>
+            <span> Frontend Developer</span> <span>React.js &amp; Next.js</span>
+            <span> React Native</span> <span>Kunal Bamnote</span>
+            <span> Frontend Developer</span> <span>React.js &amp; Next.js</span>
+            <span> React Native</span> <span>Kunal Bamnote</span>
           </Marquee>
         </div>
         <div

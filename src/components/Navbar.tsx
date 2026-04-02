@@ -11,9 +11,10 @@ const Navbar = () => {
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    const lenis = new Lenis({
-      autoRaf: true,
-    });
+    const lenis = new Lenis({ autoRaf: true });
+
+    // Wire Lenis into GSAP ScrollTrigger so scrub animations stay in sync
+    lenis.on("scroll", () => ScrollTrigger.update());
 
     const links = Array.from(
       document.querySelectorAll<HTMLAnchorElement>(".header ul a")
@@ -46,6 +47,7 @@ const Navbar = () => {
       lenis.destroy();
     };
   }, []);
+
   return (
     <>
       <div className="header">

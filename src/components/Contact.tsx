@@ -15,7 +15,7 @@ const Contact = () => {
               </a>
             </p>
             <h4>Education</h4>
-            <p>BE in Mechanical Engineering<br />YCCE, Nagpur (2019–2023)</p>
+            <p>BE in Engineering<br />YCCE, Nagpur (2019–2023)</p>
             <br />
             <h4>Awards & Certifications</h4>
             <p>Best Performer (June '24) - Hubnex Labs<br />Web Dev Certificate - Infosys</p>

@@ -1,14 +1,43 @@
 import * as THREE from "three";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
+
+// Module-level handle so resize-triggered re-calls cancel the old interval
+let _intensityInterval: ReturnType<typeof setInterval> | null = null;
+
+// Module-level refs so resize re-calls can still access monitor/screenLight
+let _monitor: any = null;
+let _screenLight: any = null;
 
 export function setCharTimeline(
   character: THREE.Object3D<THREE.Object3DEventMap> | null,
   camera: THREE.PerspectiveCamera
 ) {
+  // Cancel any previous interval before creating a new one
+  if (_intensityInterval !== null) {
+    clearInterval(_intensityInterval);
+    _intensityInterval = null;
+  }
+
+  // Kill landing/about/what scroll triggers before rebuilding on resize (prevents stacking)
+  ScrollTrigger.getAll()
+    .filter((t) => {
+      const sel = String((t.vars as any)?.scrollTrigger?.trigger ?? "");
+      return (
+        sel === ".landing-section" ||
+        sel === ".about-section" ||
+        sel === ".whatIDO"
+      );
+    })
+    .forEach((t) => t.kill());
+
   let intensity: number = 0;
-  setInterval(() => {
+  _intensityInterval = setInterval(() => {
     intensity = Math.random();
   }, 200);
+
   const tl1 = gsap.timeline({
     scrollTrigger: {
       trigger: ".landing-section",
@@ -36,31 +65,36 @@ export function setCharTimeline(
       invalidateOnRefresh: true,
     },
   });
-  let screenLight: any, monitor: any;
-  character?.children.forEach((object: any) => {
-    if (object.name === "Plane004") {
-      object.children.forEach((child: any) => {
-        child.material.transparent = true;
-        child.material.opacity = 0;
-        if (child.material.name === "Material.018") {
-          monitor = child;
-          child.material.color.set("#FFFFFF");
-        }
-      });
-    }
-    if (object.name === "screenlight") {
-      object.material.transparent = true;
-      object.material.opacity = 0;
-      object.material.emissive.set("#B0F5EA");
-      gsap.timeline({ repeat: -1, repeatRefresh: true }).to(object.material, {
-        emissiveIntensity: () => intensity * 8,
-        duration: () => Math.random() * 0.6,
-        delay: () => Math.random() * 0.1,
-      });
-      screenLight = object;
-    }
-  });
-  let neckBone = character?.getObjectByName("spine005");
+
+  // Scan character children — only on first call (refs are null) to avoid resetting opacity
+  if (character && (_monitor === null || _screenLight === null)) {
+    character.children.forEach((object: any) => {
+      if (object.name === "Plane004") {
+        object.children.forEach((child: any) => {
+          child.material.transparent = true;
+          child.material.opacity = 0;
+          if (child.material.name === "Material.018") {
+            _monitor = child;
+            child.material.color.set("#FFFFFF");
+          }
+        });
+      }
+      if (object.name === "screenlight") {
+        object.material.transparent = true;
+        object.material.opacity = 0;
+        object.material.emissive.set("#B0F5EA");
+        gsap.timeline({ repeat: -1, repeatRefresh: true }).to(object.material, {
+          emissiveIntensity: () => intensity * 8,
+          duration: () => Math.random() * 0.6,
+          delay: () => Math.random() * 0.1,
+        });
+        _screenLight = object;
+      }
+    });
+  }
+
+  const neckBone = character?.getObjectByName("spine005") ?? null;
+
   if (window.innerWidth > 1024) {
     if (character) {
       tl1
@@ -85,20 +119,17 @@ export function setCharTimeline(
           { pointerEvents: "none", x: "-12%", delay: 2, duration: 5 },
           0
         )
-        .to(character.rotation, { y: 0.92, x: 0.12, delay: 3, duration: 3 }, 0)
-        .to(neckBone!.rotation, { x: 0.6, delay: 2, duration: 3 }, 0)
-        .to(monitor.material, { opacity: 1, duration: 0.8, delay: 3.2 }, 0)
-        .to(screenLight.material, { opacity: 1, duration: 0.8, delay: 4.5 }, 0)
+        .to(character.rotation, { y: 0.92, x: 0.12, delay: 3, duration: 3 }, 0);
+
+      if (neckBone) {
+        tl2.to(neckBone.rotation, { x: 0.6, delay: 2, duration: 3 }, 0);
+      }
+
+      tl2
         .fromTo(
           ".what-box-in",
           { display: "none" },
           { display: "flex", duration: 0.1, delay: 6 },
-          0
-        )
-        .fromTo(
-          monitor.position,
-          { y: -10, z: 2 },
-          { y: 0, z: 0, delay: 1.5, duration: 3 },
           0
         )
         .fromTo(
@@ -107,6 +138,20 @@ export function setCharTimeline(
           { opacity: 0, scale: 0, y: "-70%", duration: 5, delay: 2 },
           0.3
         );
+
+      // Use module-level refs — they survive resize re-calls
+      if (_monitor) {
+        tl2.to(_monitor.material, { opacity: 1, duration: 0.8, delay: 3.2 }, 0);
+        tl2.fromTo(
+          _monitor.position,
+          { y: -10, z: 2 },
+          { y: 0, z: 0, delay: 1.5, duration: 3 },
+          0
+        );
+      }
+      if (_screenLight) {
+        tl2.to(_screenLight.material, { opacity: 1, duration: 0.8, delay: 4.5 }, 0);
+      }
 
       tl3
         .fromTo(
@@ -133,6 +178,14 @@ export function setCharTimeline(
 }
 
 export function setAllTimeline() {
+  // Kill previous career trigger before rebuilding
+  ScrollTrigger.getAll()
+    .filter((t) => {
+      const sel = String((t.vars as any)?.scrollTrigger?.trigger ?? "");
+      return sel === ".career-section";
+    })
+    .forEach((t) => t.kill());
+
   const careerTimeline = gsap.timeline({
     scrollTrigger: {
       trigger: ".career-section",
@@ -149,7 +202,6 @@ export function setAllTimeline() {
       { maxHeight: "100%", duration: 0.5 },
       0
     )
-
     .fromTo(
       ".career-timeline",
       { opacity: 0 },

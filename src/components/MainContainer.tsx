@@ -13,7 +13,10 @@ import setSplitText from "./utils/splitText";
 const TechStack = lazy(() => import("./TechStack"));
 
 const MainContainer = ({ children }: PropsWithChildren) => {
-  const [isDesktopView, setIsDesktopView] = useState<boolean>(false);
+  // Initialize from window directly to prevent a flash from false → true on first render
+  const [isDesktopView, setIsDesktopView] = useState<boolean>(
+    typeof window !== "undefined" ? window.innerWidth > 1024 : false
+  );
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -26,7 +29,8 @@ const MainContainer = ({ children }: PropsWithChildren) => {
         setIsDesktopView(window.innerWidth > 1024);
       }, 150);
     };
-    resizeHandler();
+    // Run once immediately to sync state with actual window width
+    setSplitText();
     window.addEventListener("resize", resizeHandler);
     return () => {
       clearTimeout(timeoutId);
@@ -49,7 +53,7 @@ const MainContainer = ({ children }: PropsWithChildren) => {
             <Career />
             <Work />
             {isDesktopView && (
-              <Suspense fallback={<div>Loading....</div>}>
+              <Suspense fallback={null}>
                 <TechStack />
               </Suspense>
             )}
