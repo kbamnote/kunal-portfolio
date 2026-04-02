@@ -1,11 +1,9 @@
 import { useEffect, useState } from "react";
 import "./styles/Loading.css";
-import { useLoading } from "../context/LoadingProvider";
 
 import Marquee from "react-fast-marquee";
 
 const Loading = ({ percent }: { percent: number }) => {
-  const { setIsLoading } = useLoading();
   const [loaded, setLoaded] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
   const [clicked, setClicked] = useState(false);
@@ -34,27 +32,19 @@ const Loading = ({ percent }: { percent: number }) => {
 
     let isMounted = true;
 
-    import("./utils/initialFX").then((module) => {
+    setClicked(true);
+    const timeoutId = window.setTimeout(() => {
       if (!isMounted) return;
+    }, 300);
 
-      setClicked(true);
-      const timeoutId = window.setTimeout(() => {
-        if (!isMounted) return;
-        if (module.initialFX) {
-          module.initialFX();
-        }
-        setIsLoading(false);
-      }, 300);
-
-      return () => {
-        window.clearTimeout(timeoutId);
-      };
-    });
+    return () => {
+      window.clearTimeout(timeoutId);
+    };
 
     return () => {
       isMounted = false;
     };
-  }, [isLoaded, setIsLoading]);
+  }, [isLoaded]);
 
   function handleMouseMove(e: React.MouseEvent<HTMLElement>) {
     const { currentTarget: target } = e;

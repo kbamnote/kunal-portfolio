@@ -7,7 +7,6 @@ import {
 import "./styles/SocialIcons.css";
 import { TbNotes } from "react-icons/tb";
 import { useEffect } from "react";
-import HoverLinks from "./HoverLinks";
 
 const SocialIcons = () => {
   useEffect(() => {
@@ -90,7 +89,7 @@ const SocialIcons = () => {
         </span>
       </div>
       <a className="resume-button" href="https://www.linkedin.com/in/kunal-bamnote" target="_blank" rel="noopener noreferrer" data-cursor="disable">
-        <HoverLinks text="RESUME" />
+        RESUME
         <span>
           <TbNotes />
         </span>
